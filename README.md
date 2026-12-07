@@ -1,5 +1,7 @@
 # Sea Ice Demos
 
+[![Status: Ready to Launch](https://raw.githubusercontent.com/hellopokkilee-dotcom/status-badges/main/badges/ready-to-launch.svg)](https://github.com/hellopokkilee-dotcom/status-badges)
+
 Small interactive demos I made while reading "Modeling Sea Ice" by Golden et al. (Notices of the AMS, 2020).
 Each page has one slider. Everything runs in the browser, no install needed.
 
