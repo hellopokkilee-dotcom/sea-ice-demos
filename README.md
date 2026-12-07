@@ -16,6 +16,12 @@ Live page: https://hellopokkilee-dotcom.github.io/sea-ice-demos/
 | 5 | Ice–albedo feedback | Simple energy balance model with ice–albedo feedback and hysteresis |
 | 6 | Floe fragmentation | Random fragmentation of ice floes (a branching process, critical at p = 1/4) |
 
+## Presentation mode
+
+Add `?present` to the address of any page (or press `P`) for a projector-friendly layout: bigger text, no navigation.
+
+Keys: `←` `→` move the slider (hold Shift for bigger steps), `Space` plays a slow sweep, `N` draws a new sample, `1`–`6` jump between demos, `F` full screen.
+
 ## How the code is organized
 
 - `N_name.html` — the page for each demo (text, slider, canvas)

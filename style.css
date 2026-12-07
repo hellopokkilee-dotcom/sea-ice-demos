@@ -161,3 +161,37 @@ button:hover { border-color: #a9a79e; }
 .quiet { border-color: transparent; color: var(--muted); margin-left: 2px; }
 .quiet:hover { border-color: #d6d4cb; color: var(--ink); }
 .quiet.active { color: var(--accent); border-color: #9cc3e4; background: #eef5fb; }
+
+/* ---------- Presentation mode ----------
+   Add ?present to the address (or press P) to show a demo on a projector:
+   bigger text, no navigation, the picture fills the screen. */
+
+.present .page { max-width: none; padding: 22px 40px 26px; }
+.present .back, .present #about-button { display: none; }
+.present .header { margin-bottom: 16px; }
+.present .header h1 { font-size: 36px; }
+.present .header .lead { font-size: 20px; }
+.present .controls { grid-template-columns: minmax(0, 1fr) 440px; gap: 40px; padding: 16px 30px; }
+.present .slider-label { font-size: 21px; }
+.present .ticks { height: 26px; font-size: 17px; }
+.present .label { font-size: 17px; }
+.present .big { font-size: 52px; }
+.present .note { font-size: 19px; }
+.present button { font-size: 16px; }
+.present input[type=range] { height: 5px; margin: 14px 0 4px; }
+.present input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; }
+.present input[type=range]::-moz-range-thumb { width: 24px; height: 24px; }
+.present .ticks span.key::before { top: -13px; height: 10px; }
+
+/* Home page in presentation mode */
+.present .card h2 { font-size: 22px; }
+.present .card p { font-size: 17px; }
+
+/* Short list of keys, shown for a few seconds when presentation mode starts */
+.keys {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 8;
+  font-size: 14px; color: var(--muted); background: rgba(255,255,255,.92);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px;
+  opacity: 0; transition: opacity .5s; pointer-events: none; white-space: nowrap;
+}
+.keys.show { opacity: 1; }
