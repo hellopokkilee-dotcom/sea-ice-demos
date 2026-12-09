@@ -237,32 +237,49 @@ function draw() {
   $('result').style.color = crosses ? COLORS.accent : COLORS.ink;
   $('result-note').textContent = crosses
     ? 'An open path joins top and bottom.'
-    : 'No open path from top to bottom.';
+    : (showDual ? 'No open path. A closed wall crosses instead.' : 'No open path from top to bottom.');
 }
 
-// Dual edges: faint dashed lines; the left-to-right wall (if any) in orange
+// Dual lattice: show ONE closed wall from left to right (a shortest one),
+// the same way we show one open path from top to bottom.
+// Exactly one of the two exists, so turning this on below 1/2 usually shows the wall.
+function findWallPath(p) {
+  const { dualEdges } = findDual(p);
+  const adj = new Map();
+  const add = (a, b) => { if (!adj.has(a)) adj.set(a, []); adj.get(a).push(b); };
+  for (const [u, v] of dualEdges) { add(u, v); add(v, u); }
+  const prev = new Map([[LEFT, -1]]);
+  const queue = [LEFT];
+  while (queue.length) {
+    const x = queue.shift();
+    if (x === RIGHT) break;
+    for (const n of adj.get(x) || []) if (!prev.has(n)) { prev.set(n, x); queue.push(n); }
+  }
+  if (!prev.has(RIGHT)) return null;
+  const path = [];
+  for (let x = RIGHT; x !== -1; x = prev.get(x)) path.push(x);
+  return path.reverse();
+}
+
 function drawDual(p) {
-  const { dualEdges, find, wallGroup } = findDual(p);
-  const dualPoint = (v, row) => {
-    if (v === LEFT) return [MARGIN - SPACING / 2, MARGIN + (row + 0.5) * SPACING];
-    if (v === RIGHT) return [MARGIN + (N - 0.5) * SPACING, MARGIN + (row + 0.5) * SPACING];
-    return [MARGIN + (v % (N - 1) + 0.5) * SPACING, MARGIN + (Math.floor(v / (N - 1)) + 0.5) * SPACING];
-  };
-  const strokeDual = (list, color, width, dashed) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.setLineDash(dashed ? [3, 3] : []);
-    ctx.beginPath();
-    for (const [u, v, row] of list) {
-      ctx.moveTo(...dualPoint(u, row));
-      ctx.lineTo(...dualPoint(v, row));
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-  };
-  const inWall = ([u]) => wallGroup !== null && find(u) === wallGroup;
-  strokeDual(dualEdges.filter((e) => !inWall(e)), 'rgba(217,119,74,.35)', 1.2, true);
-  strokeDual(dualEdges.filter(inWall), COLORS.warm, 2.6, false);
+  const path = findWallPath(p);
+  if (!path) return;                         // there is an open crossing, so no wall
+  const sx = (v) => MARGIN + (v % (N - 1) + 0.5) * SPACING;
+  const sy = (v) => MARGIN + (Math.floor(v / (N - 1)) + 0.5) * SPACING;
+  const pts = [];
+  for (let i = 0; i < path.length; i++) {
+    const v = path[i];
+    if (v === LEFT) pts.push([MARGIN - SPACING * 0.8, sy(path[i + 1])]);
+    else if (v === RIGHT) pts.push([MARGIN + (N - 1) * SPACING + SPACING * 0.8, sy(path[i - 1])]);
+    else pts.push([sx(v), sy(v)]);
+  }
+  ctx.strokeStyle = COLORS.warm;
+  ctx.lineWidth = 5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
 }
 
 // ---------- Controls ----------

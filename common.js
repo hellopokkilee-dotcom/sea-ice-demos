@@ -72,6 +72,7 @@ window.addEventListener('load', () => {
 // ?present in the address (or the P key) switches to a projector-friendly layout.
 // Keys:  ← →  move the slider (hold Shift for bigger steps)
 //        Space  play / pause a slow sweep of the slider
+//        D      dual lattice on / off (where a page has it)
 //        N      press the page's own button (New sample, Again, Clear trace)
 //        1–6    jump to a demo,  0  home page
 //        F      full screen,  P  presentation mode on / off
@@ -98,7 +99,7 @@ function showKeys() {
   if (!box) {
     box = document.createElement('div');
     box.className = 'keys';
-    box.textContent = '← →  slider    Space  sweep    N  new    1–6  demos    F  full screen    P  exit';
+    box.textContent = '← →  slider    Space  sweep    N  new    D  dual    1–6  demos    F  full screen    P  exit';
     document.body.appendChild(box);
   }
   box.classList.add('show');
@@ -157,6 +158,9 @@ document.addEventListener('keydown', (e) => {
   } else if (key === ' ') {
     e.preventDefault();
     toggleSweep(slider);
+  } else if (key === 'd') {
+    const dual = document.getElementById('toggle-dual');
+    if (dual) dual.click();
   } else if (key === 'n') {
     const button = document.querySelector('.small-button:not(.quiet)');
     if (button) button.click();
