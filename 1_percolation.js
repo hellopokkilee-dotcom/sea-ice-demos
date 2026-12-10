@@ -35,6 +35,32 @@ let U = [];
 
 function drawNewSample() {
   U = edges.map(() => Math.random());
+  showSwitchPoint();
+}
+
+// The p at which THIS grid first connects top to bottom: add edges in order of U
+// until the top row and the bottom row join. Marked with a small tick on the slider.
+function switchPoint() {
+  const order = edges.map((_, i) => i).sort((i, j) => U[i] - U[j]);
+  const TOP = N * N, BOTTOM = N * N + 1;
+  const parent = Array.from({ length: N * N + 2 }, (_, i) => i);
+  const find = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+  for (let x = 0; x < N; x++) { parent[find(x)] = find(TOP); parent[find(x + (N - 1) * N)] = find(BOTTOM); }
+  for (const i of order) {
+    parent[find(edges[i][0])] = find(edges[i][1]);
+    if (find(TOP) === find(BOTTOM)) return U[i];
+  }
+  return 1;
+}
+
+function showSwitchPoint() {
+  let tick = document.querySelector('.ticks .switch');
+  if (!tick) {
+    tick = document.createElement('span');
+    tick.className = 'switch';
+    document.querySelector('.ticks').appendChild(tick);
+  }
+  tick.style.left = (switchPoint() * 100).toFixed(2) + '%';
 }
 
 function isOpen(edgeIndex, p) {
@@ -158,14 +184,20 @@ function findDual(p) {
 // ---------- Extra: estimate the crossing probability ----------
 // Draw many fresh samples at the current p (without changing the picture).
 
+const EA = Int32Array.from(edges, (e) => e[0]);
+const EB = Int32Array.from(edges, (e) => e[1]);
+const fastParent = new Int32Array(N * N);
 function estimateCrossing(p, samples = 1000) {
-  const saved = U;
+  const parent = fastParent;
+  const find = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
   let crossed = 0;
   for (let t = 0; t < samples; t++) {
-    U = edges.map(() => Math.random());
-    if (findCrossingGroups(findGroups(p)).size > 0) crossed++;
+    for (let i = 0; i < N * N; i++) parent[i] = i;
+    for (let i = 0; i < EA.length; i++) if (Math.random() < p) parent[find(EA[i])] = find(EB[i]);
+    const top = new Set();
+    for (let x = 0; x < N; x++) top.add(find(x));
+    for (let x = 0; x < N; x++) if (top.has(find(x + (N - 1) * N))) { crossed++; break; }
   }
-  U = saved;
   return crossed / samples;
 }
 
@@ -189,6 +221,7 @@ function strokeEdges(edgeList, color, width) {
 }
 
 function draw() {
+  paintSliderTrack(slider);
   const p = Number(slider.value);
   const find = findGroups(p);
   const crossingGroups = findCrossingGroups(find);
@@ -212,8 +245,8 @@ function draw() {
   // open edges: grey if not part of a crossing cluster, light blue if they are
   const openEdges = edges.filter((_, i) => isOpen(i, p));
   const inCrossing = ([a]) => crossingGroups.has(find(a));
-  strokeEdges(openEdges.filter((e) => !inCrossing(e)), showDual ? '#d3dbe2' : '#b4c0ca', 2.4);
-  strokeEdges(openEdges.filter(inCrossing), '#9cc3e4', 3);
+  strokeEdges(openEdges.filter((e) => !inCrossing(e)), showDual ? '#c9d2da' : '#9eabb8', 2.4);
+  strokeEdges(openEdges.filter(inCrossing), '#86b5df', 3);
 
   if (showDual) drawDual(p);
 
@@ -308,19 +341,18 @@ function drawDual(p) {
 
 // Estimate is a switch: while it is on, every change of p runs 1000 fresh grids.
 let estimateOn = false;
-let estimateQueued = false;
+let estimateTimer = null;
 
+// Wait until p stops changing (e.g. an arrow key is held), then run once.
 function scheduleEstimate() {
-  if (estimateQueued) return;
-  estimateQueued = true;
-  requestAnimationFrame(() => {
-    estimateQueued = false;
+  clearTimeout(estimateTimer);
+  estimateTimer = setTimeout(() => {
     if (!estimateOn) return;
     const p = Number(slider.value);
     const share = estimateCrossing(p);
     $('estimate-note').innerHTML =
       `In 1000 new grids at p = ${p.toFixed(2)}: <b>${Math.round(share * 100)}%</b> connect`;
-  });
+  }, 150);
 }
 
 slider.oninput = () => draw();

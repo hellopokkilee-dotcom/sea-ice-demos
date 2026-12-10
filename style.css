@@ -148,9 +148,9 @@ button:hover { border-color: #a9a79e; }
 /* ---------- Small screens ---------- */
 
 @media (max-width: 900px) {
-  .page { height: auto; overflow: visible; padding: 20px 18px 50px; }
-  .picture { height: 70vw; flex: none; }
-  .controls { grid-template-columns: 1fr; }
+  body:not(.present) .page { height: auto; overflow: visible; padding: 20px 18px 50px; }
+  body:not(.present) .picture { height: 70vw; flex: none; }
+  body:not(.present) .controls { grid-template-columns: 1fr; }
   .cards { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
@@ -195,3 +195,9 @@ button:hover { border-color: #a9a79e; }
   opacity: 0; transition: opacity .5s; pointer-events: none; white-space: nowrap;
 }
 .keys.show { opacity: 1; }
+
+/* Projector: p itself is the number people need to read */
+.present .slider-label b { font-size: 34px; line-height: 1; }
+/* This grid's own switch point (where its path first appears) */
+.ticks span.switch { top: -14px; width: 3px; height: 14px; background: var(--warm, #d9774a); border-radius: 2px; transform: translateX(-50%); }
+.present .ticks span.switch { top: -19px; height: 18px; }
