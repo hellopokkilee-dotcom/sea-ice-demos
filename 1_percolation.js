@@ -212,7 +212,7 @@ function draw() {
   // open edges: grey if not part of a crossing cluster, light blue if they are
   const openEdges = edges.filter((_, i) => isOpen(i, p));
   const inCrossing = ([a]) => crossingGroups.has(find(a));
-  strokeEdges(openEdges.filter((e) => !inCrossing(e)), '#b4c0ca', 2.4);
+  strokeEdges(openEdges.filter((e) => !inCrossing(e)), showDual ? '#d3dbe2' : '#b4c0ca', 2.4);
   strokeEdges(openEdges.filter(inCrossing), '#9cc3e4', 3);
 
   if (showDual) drawDual(p);
@@ -236,8 +236,10 @@ function draw() {
   $('result').textContent = crosses ? 'Connected' : 'Not connected';
   $('result').style.color = crosses ? COLORS.accent : COLORS.ink;
   $('result-note').textContent = crosses
-    ? 'An open path joins top and bottom.'
+    ? (showDual ? 'Open path, so no closed wall can cross.' : 'An open path joins top and bottom.')
     : (showDual ? 'No open path. A closed wall crosses instead.' : 'No open path from top to bottom.');
+
+  if (estimateOn) scheduleEstimate();
 }
 
 // Dual lattice: show ONE closed wall from left to right (a shortest one),
@@ -262,6 +264,26 @@ function findWallPath(p) {
 }
 
 function drawDual(p) {
+  // Every closed edge has an open dual edge crossing it. Draw those faintly:
+  // each one is a short segment through the middle of the closed edge.
+  const half = SPACING / 2;
+  ctx.strokeStyle = '#f3d6c7';
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  edges.forEach(([a, b], i) => {
+    if (isOpen(i, p)) return;
+    const mx = (screenX(a) + screenX(b)) / 2, my = (screenY(a) + screenY(b)) / 2;
+    const y = Math.floor(a / N);
+    if (b === a + 1) {                         // horizontal edge -> vertical dual edge
+      if (y === 0 || y === N - 1) return;
+      ctx.moveTo(mx, my - half); ctx.lineTo(mx, my + half);
+    } else {                                   // vertical edge -> horizontal dual edge
+      ctx.moveTo(mx - half, my); ctx.lineTo(mx + half, my);
+    }
+  });
+  ctx.stroke();
+
   const path = findWallPath(p);
   if (!path) return;                         // there is an open crossing, so no wall
   const sx = (v) => MARGIN + (v % (N - 1) + 0.5) * SPACING;
@@ -284,9 +306,24 @@ function drawDual(p) {
 
 // ---------- Controls ----------
 
-function clearEstimate() { $('estimate').textContent = 'Estimate'; }
+// Estimate is a switch: while it is on, every change of p runs 1000 fresh grids.
+let estimateOn = false;
+let estimateQueued = false;
 
-slider.oninput = () => { clearEstimate(); draw(); };
+function scheduleEstimate() {
+  if (estimateQueued) return;
+  estimateQueued = true;
+  requestAnimationFrame(() => {
+    estimateQueued = false;
+    if (!estimateOn) return;
+    const p = Number(slider.value);
+    const share = estimateCrossing(p);
+    $('estimate-note').innerHTML =
+      `In 1000 new grids at p = ${p.toFixed(2)}: <b>${Math.round(share * 100)}%</b> connect`;
+  });
+}
+
+slider.oninput = () => draw();
 
 $('toggle-dual').onclick = () => {
   showDual = !showDual;
@@ -295,9 +332,10 @@ $('toggle-dual').onclick = () => {
 };
 
 $('estimate').onclick = () => {
-  const p = Number(slider.value);
-  const share = estimateCrossing(p);
-  $('estimate').textContent = `Estimate: ${Math.round(share * 100)}% of 1000 cross`;
+  estimateOn = !estimateOn;
+  $('estimate').classList.toggle('active', estimateOn);
+  $('estimate-note').innerHTML = '';
+  if (estimateOn) scheduleEstimate();
 };
 $('new-sample').onclick = () => {
   drawNewSample();

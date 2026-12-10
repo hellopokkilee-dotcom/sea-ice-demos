@@ -73,6 +73,7 @@ window.addEventListener('load', () => {
 // Keys:  ← →  move the slider (hold Shift for bigger steps)
 //        Space  play / pause a slow sweep of the slider
 //        D      dual lattice on / off (where a page has it)
+//        E      estimate on / off (where a page has it)
 //        N      press the page's own button (New sample, Again, Clear trace)
 //        1–6    jump to a demo,  0  home page
 //        F      full screen,  P  presentation mode on / off
@@ -99,7 +100,7 @@ function showKeys() {
   if (!box) {
     box = document.createElement('div');
     box.className = 'keys';
-    box.textContent = '← →  slider    Space  sweep    N  new    D  dual    1–6  demos    F  full screen    P  exit';
+    box.textContent = '← →  slider    Space  sweep    N  new    D  dual    E  estimate    1–6  demos    F  full screen    P  exit';
     document.body.appendChild(box);
   }
   box.classList.add('show');
@@ -158,6 +159,9 @@ document.addEventListener('keydown', (e) => {
   } else if (key === ' ') {
     e.preventDefault();
     toggleSweep(slider);
+  } else if (key === 'e') {
+    const est = document.getElementById('estimate');
+    if (est) est.click();
   } else if (key === 'd') {
     const dual = document.getElementById('toggle-dual');
     if (dual) dual.click();
@@ -169,4 +173,9 @@ document.addEventListener('keydown', (e) => {
 
 window.addEventListener('load', () => {
   if (new URLSearchParams(location.search).has('present')) setPresenting(true);
+});
+
+// After a mouse click, take focus off the button so Space and arrows keep working
+document.addEventListener('click', (e) => {
+  if (e.target.closest && e.target.closest('button')) e.target.closest('button').blur();
 });
